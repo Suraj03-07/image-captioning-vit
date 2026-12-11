@@ -1,0 +1,6 @@
+data/
+*.keras
+*.pkl
+*.npy
+__pycache__/
+.venv/

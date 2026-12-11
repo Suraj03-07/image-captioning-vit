@@ -1,0 +1,7 @@
+tensorflow
+keras-hub
+numpy
+pillow
+nltk
+tqdm
+streamlit
