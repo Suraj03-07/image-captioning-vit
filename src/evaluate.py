@@ -7,7 +7,7 @@ from data_gen import load_data, max_len
 from model import build_model
 
 beam_width = 3
-num_images = 500          
+num_images = None          
 
 captions, split, tokenizer, vocab_size, feats, name_to_row = load_data()
 
