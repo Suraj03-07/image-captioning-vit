@@ -8,6 +8,16 @@ ff_dim = 512
 num_blocks = 2
 dropout = 0.1
 
+class AddPosition(layers.Layer):
+    def __init__(self, length, dim, **kwargs):
+        super().__init__(**kwargs)
+        self.length = length
+        self.emb = layers.Embedding(length, dim)
+
+    def call(self, x):
+        return x + self.emb(tf.range(self.length))
+
+
 
 class DecoderBlock(layers.Layer):
     def __init__(self):
@@ -40,23 +50,21 @@ def build_model(vocab_size):
     img_in = layers.Input(shape=(49, 768))
     txt_in = layers.Input(shape=(max_len,), dtype="int32")
 
-    # image side: normalize, 256 pe laao, position add karo
+    # image side
     m = layers.LayerNormalization()(img_in)
     m = layers.Dense(d_model)(m)
-    img_pos = layers.Embedding(49, d_model)
-    m = m + img_pos(tf.range(49))
+    m = AddPosition(49, d_model)(m)
     m = layers.Dropout(dropout)(m)
 
     # text side: embedding + position
     x = layers.Embedding(vocab_size, d_model)(txt_in)
-    txt_pos = layers.Embedding(max_len, d_model)
-    x = x + txt_pos(tf.range(max_len))
+    x = AddPosition(max_len, d_model)(x)
     x = layers.Dropout(dropout)(x)
 
     for _ in range(num_blocks):
         x = DecoderBlock()(x, m)
 
-    out = layers.Dense(vocab_size)(x)      # logits (softmax loss ke andar lagega)
+    out = layers.Dense(vocab_size)(x)      
     return Model([img_in, txt_in], out)
 
 
