@@ -3,7 +3,7 @@ import numpy as np
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 from tensorflow.keras.utils import Sequence
 
-max_len = 40   # same as pehle project
+max_len = 40  
 
 
 def load_data():
@@ -11,14 +11,14 @@ def load_data():
     split = pickle.load(open("data/split.pkl", "rb"))
     tok_data = pickle.load(open("data/tokenizer.pkl", "rb"))
     names = pickle.load(open("data/vit_names.pkl", "rb"))
-    # mmap: file RAM mein poori load nahi hoti, row by row disk se padhi jaati hai
+    
     feats = np.load("data/vit_features.npy", mmap_mode="r")
     name_to_row = {n: i for i, n in enumerate(names)}
     return captions, split, tok_data["tokenizer"], tok_data["vocab_size"], feats, name_to_row
 
 
 def make_pairs(image_list, captions):
-    # har (image, caption) ka ek pair; bahut lambe captions skip
+    
     pairs = []
     for name in image_list:
         for cap in captions[name]:
@@ -35,7 +35,7 @@ class DataGenerator(Sequence):
         self.batch_size = batch_size
         self.shuffle = shuffle
 
-        # pehle hi saare captions ko numbers mein badal lo (ek baar)
+        
         self.seqs = []
         self.rows = []
         for name, cap in self.pairs:
@@ -57,11 +57,11 @@ class DataGenerator(Sequence):
         # image features: (B, 49, 768)
         img = np.stack([self.feats[self.rows[i]] for i in ids]).astype("float32")
 
-        # captions: max_len + 1 tak pad karo, phir input/target banao
+        # captions: max_len + 1 
         batch_seqs = [self.seqs[i] for i in ids]
         padded = pad_sequences(batch_seqs, maxlen=max_len + 1, padding="post")
-        dec_in = padded[:, :-1]     # (B, 40)
-        target = padded[:, 1:]      # (B, 40)
+        dec_in = padded[:, :-1]     
+        target = padded[:, 1:]     
 
         return (img, dec_in), target
 
