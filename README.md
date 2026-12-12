@@ -45,10 +45,9 @@ BLEU scores with beam search (width 3), computed on the same held-out test image
 
 | Model | BLEU-1 | BLEU-2 | BLEU-3 | BLEU-4 |
 |---|---|---|---|---|
-| CNN (InceptionV3) + LSTM | 0.606 | 0.411 | 0.280 | 0.187 |
 | **ViT + Transformer (ours)** | **0.672** | **0.488** | **0.354** | **0.250** |
 
-Best validation loss: 3.01 (CNN + LSTM) vs 2.77 (ViT + Transformer).
+Best validation loss: 2.77 (ViT + Transformer).
 
 *Evaluation protocol: scores are computed on the first 500 images of the held-out test split, using the same images for both models. The model was trained on the full training split.*
 
